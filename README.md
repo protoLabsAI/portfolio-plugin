@@ -26,6 +26,8 @@ team-agent registry), **delegates** (the A2A dispatch primitive), and **project_
 | `portfolio_autodispatch([dry_run])` | Create each planned link's held work once its blocker ships — idempotent, schedulable |
 | `portfolio_spinup_team(name, repo[, template, gate, port, auto_dispose])` | **Spin up an ephemeral team** — clone a base team config into a scoped workspace, bind the repo, start + register it as a board |
 | `portfolio_teams()` | List the teams this PM spawned + each one's board drain status |
+| `portfolio_cancel_feature(board, feature_id[, reason])` | Cancel a feature on a team board; the repo and any open PR are not touched |
+| `portfolio_archetypes()` | List the named team presets from `portfolio.team_archetypes` |
 | `portfolio_teardown_team(name)` | Stop + purge a spawned team (workspace + scoped data); the repo + its PRs are untouched |
 | `portfolio_autodispose([dry_run])` | Tear down every spawned team whose board has **drained** (all work done) — the one-shot lifecycle, schedulable |
 
@@ -53,7 +55,10 @@ readable:
 |---|---|
 | `{{REPO}}` | the `repo` argument (omit `repo` to keep a prebuilt template's baked-in repo) |
 | `{{TEAM_NAME}}` | the `name` argument |
-| `{{GATE}}` | the `gate` argument (the pre-PR check command; empty = none) |
+| `{{GATE}}` | the `gate` argument (the pre-PR check command; if omitted, detected from the repo's `pyproject.toml`, `requirements-dev.txt` or `package.json`; empty only if nothing is recognized) |
+
+For repos you work often, set `portfolio.team_archetypes: {<name>: {repo, gate?, template?,
+plugins_dir?}}` and call `portfolio_spinup_team(name=…, archetype=<name>)`.
 
 Point `portfolio.team_template` at it (or pass `template=` per call):
 
@@ -260,8 +265,16 @@ gated `/api/plugins/portfolio/overview`.
 
 ## Install
 
-Bundled with the **pm-stack** (Project Manager) bundle alongside `project_board`, or
-install directly:
+Needs protoAgent **0.42.0 or newer**. The
+[portfolio-manager-archetype](https://github.com/protoLabsAI/portfolio-manager-archetype) bundle
+includes it (the Project Manager bundle does not). To install it alone, run from your protoAgent
+checkout, or use **Settings → Plugins**:
+
+```sh
+python -m server plugin install https://github.com/protoLabsAI/portfolio-plugin
+```
+
+Then enable it:
 
 ```yaml
 # langgraph-config.yaml — on the PM agent

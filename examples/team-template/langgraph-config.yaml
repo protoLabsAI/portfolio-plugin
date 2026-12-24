@@ -7,7 +7,7 @@
 #
 #     {{REPO}}       → the repo the team's board manages (the `repo` arg)
 #     {{TEAM_NAME}}  → the team / board name (the `name` arg)
-#     {{GATE}}       → the pre-PR gate command (the `gate` arg; empty = no gate)
+#     {{GATE}}       → the pre-PR gate command (the `gate` arg; else detected from the repo)
 #
 # GATEWAY (v0.14+): leave `model.api_base` blank and portfolio_spinup_team fills it from
 # the PM host's own resolved gateway — so a team inherits the PM's model with NO creds prep.
